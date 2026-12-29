@@ -1,62 +1,28 @@
 import React from "react";
+import Image from "next/image";
 import { ArrowUpRight, ArrowDown } from "lucide-react";
+import araliaLogo from "../../public/images/aralia-logo.png";
 
 interface BrandLogoProps {
   showSubtext?: boolean;
   size?: "sm" | "md";
+  tone?: "dark" | "light";
 }
 
-export function BrandLogo({ showSubtext = false, size = "md" }: BrandLogoProps) {
+export function BrandLogo({ size = "md" }: BrandLogoProps) {
   const isSm = size === "sm";
 
   return (
-    <span className="inline-flex items-center gap-3.5 select-none">
-      <span className="inline-flex items-end gap-1.5">
-        {/* Aaralia 'a' mark: tilted coral pill + rounded droplet */}
-        <svg
-          width={isSm ? 26 : 30}
-          height={isSm ? 28 : 32}
-          viewBox="0 0 32 34"
-          fill="none"
-          aria-hidden="true"
-          className="shrink-0"
-        >
-          <rect
-            x="16.5"
-            y="1.2"
-            width="9.2"
-            height="31.5"
-            rx="4.6"
-            transform="rotate(30 16.5 1.2)"
-            fill="#e74b27"
-          />
-          <path
-            d="M17.9 18.5H24.7C28.4555 18.5 31.5 21.5445 31.5 25.3V26.3C31.5 30.0555 28.4555 33.1 24.7 33.1C20.9445 33.1 17.9 30.0555 17.9 26.3V18.5Z"
-            fill="#e74b27"
-          />
-        </svg>
-        <span
-          className={`font-bold tracking-[-0.03em] leading-none text-[#171918] ${
-            isSm ? "text-[20px] pb-[1px]" : "text-[23px] pb-[1px]"
-          }`}
-        >
-          aralia
-        </span>
-      </span>
-
-      {showSubtext && (
-        <>
-          <span className="hidden h-6 w-px bg-[#cfd3d0] sm:block" />
-          <span className="hidden flex-col leading-[1.15] sm:flex">
-            <span className="text-[11px] font-semibold tracking-[-0.01em] text-[#6d7678]">
-              powered by
-            </span>
-            <span className="text-[12.5px] font-bold tracking-[-0.01em] text-[#263638]">
-              Aaura Softwares
-            </span>
-          </span>
-        </>
-      )}
+    <span className="group/logo inline-flex items-center select-none">
+      <Image
+        src={araliaLogo}
+        alt="Aaralia — Powered by Aaura Softwares"
+        unoptimized
+        loading={isSm ? "lazy" : "eager"}
+        className={`w-auto shrink-0 object-contain transition-transform duration-300 ease-out group-hover/logo:scale-[1.03] ${
+          isSm ? "h-[40px]" : "h-[46px] sm:h-[50px]"
+        }`}
+      />
     </span>
   );
 }

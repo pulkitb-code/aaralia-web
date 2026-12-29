@@ -1,19 +1,27 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
   Sparkles,
-  UserCheck,
   FileSpreadsheet,
   ArrowRight,
   CircleDot,
 } from "lucide-react";
 import { ArrowSquare, Eyebrow } from "@/components/BrandLogo";
 import { CtaBanner } from "@/components/CtaBanner";
+import {
+  TextScramble,
+  TypewriterPhrase,
+} from "@/components/EditorialAnimations";
+import {
+  MagneticWrap,
+  ScrollPerspectiveFrame,
+  SpotlightCard,
+} from "@/components/MotionPrimitives";
 import { PageAnimator } from "@/components/PageAnimator";
 import { useUiModal } from "@/components/SmoothScrollProvider";
 
@@ -92,21 +100,21 @@ const CONNECTED_STEPS = [
     tag: "PEOPLE",
     title: "Welcome someone new.",
     desc: "Create a record, collect documents, and give every new teammate a clear start.",
-    done: false,
+    syncNote: "Profile created · Onboarding tasks assigned",
   },
   {
     num: "02",
     tag: "PAYROLL",
     title: "Keep the details connected.",
     desc: "Employee details and approved attendance inform the next payroll cycle.",
-    done: false,
+    syncNote: "Compensation & leave synced automatically",
   },
   {
     num: "03",
     tag: "PERFORMANCE",
     title: "Make space for growth.",
     desc: "Bring goals and manager check-ins into the same employee experience.",
-    done: true,
+    syncNote: "90-day goals & 1:1 cadence activated",
   },
 ];
 
@@ -126,43 +134,54 @@ const SIMPLICITY_POINTS = [
 ];
 
 function ProductTabSync({
-  onSelectTab,
+  onSelect,
 }: {
-  onSelectTab: (tabId: string) => void;
+  onSelect: (tabId: string) => void;
 }) {
   const searchParams = useSearchParams();
-  const tab = searchParams.get("tab");
-
   useEffect(() => {
+    const tab = searchParams.get("tab");
     if (tab && PRODUCT_TABS.some((t) => t.id === tab)) {
-      onSelectTab(tab);
+      onSelect(tab);
     }
-  }, [tab, onSelectTab]);
-
+  }, [searchParams, onSelect]);
   return null;
 }
 
 export default function ProductPage() {
   const { openDemoModal } = useUiModal();
   const [activeTab, setActiveTab] = useState("people");
+  const [activeStep, setActiveStep] = useState(0);
 
   const currentTab =
     PRODUCT_TABS.find((t) => t.id === activeTab) ?? PRODUCT_TABS[0];
 
+  const handleTriggerStepFlow = () => {
+    setActiveStep((prev) => (prev + 1) % CONNECTED_STEPS.length);
+  };
+
   return (
     <PageAnimator>
       <Suspense fallback={null}>
-        <ProductTabSync onSelectTab={setActiveTab} />
+        <ProductTabSync onSelect={setActiveTab} />
       </Suspense>
       {/* HERO */}
       <section className="px-4 pt-12 pb-10 text-center sm:px-6 lg:px-10 lg:pt-18">
-        <div data-gsap="hero-stagger" className="mx-auto max-w-3xl">
-          <Eyebrow>THE AARALIA PLATFORM</Eyebrow>
+        <div data-gsap="hero-stagger" className="mx-auto max-w-5xl">
+          <Eyebrow>
+            <TextScramble text="THE AARALIA PLATFORM" />
+          </Eyebrow>
           <h1 className="display-hero mt-5 text-[44px] font-bold text-[#282b21] sm:text-[62px] lg:text-[72px]">
             Not another tool.
             <br />
             <span className="text-[#e74b27]">
-              Your entire work ecosystem.
+              <TypewriterPhrase
+                words={[
+                  "Your entire work ecosystem.",
+                  "People, payroll & growth.",
+                  "Built to move as one.",
+                ]}
+              />
             </span>
           </h1>
           <p className="mx-auto mt-5 max-w-xl text-sm sm:text-base leading-relaxed text-[#5c5f58]">
@@ -172,14 +191,16 @@ export default function ProductPage() {
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-3.5">
-            <button
-              type="button"
-              onClick={() => openDemoModal("Get a personal walkthrough")}
-              className="aaralia-btn inline-flex items-center gap-3 rounded-full bg-[#e74b27] px-6 py-3.5 text-sm font-medium text-white hover:bg-[#d13e1c]"
-            >
-              <span>Get a personal walkthrough</span>
-              <ArrowSquare variant="glass" />
-            </button>
+            <MagneticWrap strength={0.18}>
+              <button
+                type="button"
+                onClick={() => openDemoModal("Get a personal walkthrough")}
+                className="aaralia-btn inline-flex cursor-pointer items-center gap-3 rounded-full bg-[#272820] px-6 py-3.5 text-sm font-medium text-white hover:bg-[#1c1f17]"
+              >
+                <span>Get a personal walkthrough</span>
+                <ArrowSquare variant="blue" />
+              </button>
+            </MagneticWrap>
             <a
               href="#product-tabs"
               className="aaralia-btn inline-flex items-center gap-2 rounded-full border border-[#d6d7cc] bg-[#f9f9f3] px-6 py-3.5 text-sm font-medium text-[#282b21] hover:bg-[#eaece1]"
@@ -191,38 +212,40 @@ export default function ProductPage() {
         </div>
       </section>
 
-      {/* FULL-WIDTH SHOWCASE */}
+      {/* FULL-WIDTH SCROLL-PERSPECTIVE SHOWCASE */}
       <section className="px-4 pb-6 sm:px-6 lg:px-10">
-        <div
-          data-gsap="clip-reveal"
-          className="mx-auto max-w-[1160px] rounded-t-[28px] bg-[#e5eacb] px-4 pt-6 sm:px-8 sm:pt-8"
-        >
-          <div className="flex flex-wrap items-center justify-between gap-2 pb-4 text-xs font-medium text-[#3b4230]">
-            <span>A little more clarity. Everywhere.</span>
-            <span className="inline-flex items-center gap-2">
-              <span className="h-2 w-2 rounded-full bg-[#5c6f46]" />
-              One connected workspace
-            </span>
-          </div>
-
+        <ScrollPerspectiveFrame>
           <div
-            data-gsap="tilt-3d"
-            className="overflow-hidden rounded-t-2xl border border-b-0 border-[#282b21]/15 bg-white shadow-2xl"
+            data-gsap="clip-reveal"
+            className="mx-auto max-w-[1160px] rounded-t-[28px] bg-[#e5eacb] px-4 pt-6 sm:px-8 sm:pt-8"
           >
-            <div className="flex items-center justify-between bg-[#292d26] px-5 py-3 text-xs text-[#e4e6db]">
-              <span className="font-medium">aaralia / your workspace</span>
-              <span className="text-[#b8bbb0]">Built around your people</span>
+            <div className="flex flex-wrap items-center justify-between gap-2 pb-4 text-xs font-medium text-[#3b4230]">
+              <span>A little more clarity. Everywhere.</span>
+              <span className="inline-flex items-center gap-2">
+                <span className="relative flex h-2 w-2">
+                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#5c6f46] opacity-60" />
+                  <span className="relative inline-flex h-2 w-2 rounded-full bg-[#5c6f46]" />
+                </span>
+                One connected workspace
+              </span>
             </div>
-            <Image
-              src="/images/dashboard-admin.png"
-              alt="Aaralia unified admin dashboard workspace"
-              width={939}
-              height={507}
-              priority
-              className="h-auto w-full object-cover"
-            />
+
+            <div className="overflow-hidden rounded-t-2xl border border-b-0 border-[#282b21]/15 bg-white shadow-2xl">
+              <div className="flex items-center justify-between bg-[#292d26] px-5 py-3 text-xs text-[#e4e6db]">
+                <span className="font-medium">aaralia / your workspace</span>
+                <span className="text-[#b8bbb0]">Built around your people</span>
+              </div>
+              <Image
+                src="/images/dashboard-admin.png"
+                alt="Aaralia unified admin dashboard workspace"
+                width={939}
+                height={507}
+                priority
+                className="h-auto w-full object-cover"
+              />
+            </div>
           </div>
-        </div>
+        </ScrollPerspectiveFrame>
 
         {/* Stone Trust Strip */}
         <div className="mx-auto max-w-[1320px] border-y border-[#e3e4d9] bg-[#eaece1] px-4 py-4">
@@ -285,13 +308,17 @@ export default function ProductPage() {
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveTab(tab.id)}
-                    className={`relative flex items-center justify-center gap-2.5 px-3 py-4 text-xs sm:text-sm font-semibold transition-colors ${
+                    className={`relative flex cursor-pointer items-center justify-center gap-2.5 px-3 py-4 text-xs sm:text-sm font-semibold transition-colors ${
                       active
                         ? "bg-[#f9f9f3] text-[#282b21]"
                         : "text-[#5c5f58] hover:text-[#282b21]"
                     }`}
                   >
-                    <Icon className="h-4 w-4 shrink-0" />
+                    <Icon
+                      className={`h-4 w-4 shrink-0 transition-transform duration-300 ${
+                        active ? "scale-110 text-[#e74b27]" : ""
+                      }`}
+                    />
                     <span>{tab.label}</span>
                     {active && (
                       <motion.span
@@ -313,7 +340,7 @@ export default function ProductPage() {
             <AnimatePresence mode="wait">
               <motion.div
                 key={currentTab.id}
-                initial={{ opacity: 0, y: 10 }}
+                initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
                 transition={{ duration: 0.28, ease: [0.22, 1, 0.36, 1] }}
@@ -332,14 +359,21 @@ export default function ProductPage() {
                     </p>
 
                     <ul className="mt-6 space-y-2.5">
-                      {currentTab.bullets.map((bullet) => (
-                        <li
+                      {currentTab.bullets.map((bullet, idx) => (
+                        <motion.li
                           key={bullet}
+                          initial={{ opacity: 0, x: -8 }}
+                          animate={{ opacity: 1, x: 0 }}
+                          transition={{
+                            duration: 0.24,
+                            delay: 0.05 + idx * 0.05,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
                           className="flex items-center gap-2.5 text-sm text-[#282b21]"
                         >
                           <Check className="h-4 w-4 text-[#5c6f46]" />
                           <span>{bullet}</span>
-                        </li>
+                        </motion.li>
                       ))}
                     </ul>
                   </div>
@@ -347,7 +381,7 @@ export default function ProductPage() {
                   <button
                     type="button"
                     onClick={() => openDemoModal(currentTab.cta)}
-                    className="group mt-8 inline-flex w-fit items-center gap-4 border-b border-[#282b21]/30 pb-2 text-sm font-semibold text-[#282b21] transition hover:border-[#282b21]"
+                    className="group mt-8 inline-flex w-fit cursor-pointer items-center gap-4 border-b border-[#282b21]/30 pb-2 text-sm font-semibold text-[#282b21] transition hover:border-[#282b21]"
                   >
                     <span>{currentTab.cta}</span>
                     <ArrowSquare variant="blue" />
@@ -355,9 +389,25 @@ export default function ProductPage() {
                 </div>
 
                 <div
-                  className={`flex flex-col items-center justify-center ${currentTab.panelBg} p-6 sm:p-10 lg:col-span-7`}
+                  className={`relative flex flex-col items-center justify-center ${currentTab.panelBg} p-6 sm:p-10 lg:col-span-7`}
                 >
-                  <div className="w-full overflow-hidden rounded-2xl border border-[#282b21]/10 bg-[#f6f8fa] shadow-xl">
+                  <motion.span
+                    key={`${currentTab.id}-chip`}
+                    initial={{ opacity: 0, y: -8, scale: 0.92 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 0.18, type: "spring", stiffness: 360, damping: 24 }}
+                    className="mb-3 inline-flex items-center gap-2 self-end rounded-full border border-[#282b21]/10 bg-white/90 px-3 py-1 text-[11px] font-semibold text-[#282b21] shadow-sm backdrop-blur-xs"
+                  >
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#e74b27] animate-pulse" />
+                    Live {currentTab.label} view
+                  </motion.span>
+                  <motion.div
+                    initial={{ clipPath: "inset(0% 100% 0% 0% round 16px)" }}
+                    animate={{ clipPath: "inset(0% 0% 0% 0% round 16px)" }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    whileHover={{ y: -4, scale: 1.01 }}
+                    className="w-full overflow-hidden rounded-2xl border border-[#282b21]/10 bg-[#f6f8fa] shadow-xl"
+                  >
                     <Image
                       src={currentTab.image}
                       alt={currentTab.imageAlt}
@@ -365,7 +415,7 @@ export default function ProductPage() {
                       height={currentTab.imageHeight}
                       className={`mx-auto h-auto w-full ${currentTab.maxImgWidth} block`}
                     />
-                  </div>
+                  </motion.div>
                   <p className="mt-4 text-center text-xs font-medium text-[#5c5f58]">
                     {currentTab.caption}
                   </p>
@@ -376,7 +426,7 @@ export default function ProductPage() {
         </div>
       </section>
 
-      {/* DARK 3-STEP CONNECTED ADVANTAGE */}
+      {/* DARK 3-STEP INTERACTIVE CONNECTED ADVANTAGE */}
       <section className="bg-[#292d26] px-4 py-16 text-[#f7f6e9] sm:px-6 lg:px-10 lg:py-24">
         <div className="mx-auto max-w-[1320px]">
           <div
@@ -391,41 +441,112 @@ export default function ProductPage() {
                 <span className="text-[#dfefb1]">Everything in step.</span>
               </h2>
             </div>
-            <p className="max-w-xs text-sm leading-relaxed text-[#b8bbb0]">
-              No chasing updates between tools. See how a single employee
-              journey flows across the platform.
-            </p>
+            <div className="flex flex-col items-start gap-3 lg:items-end">
+              <p className="max-w-xs text-sm leading-relaxed text-[#b8bbb0] lg:text-right">
+                No chasing updates between tools. Click any step to trace how a
+                single employee update flows across the platform.
+              </p>
+              <button
+                type="button"
+                onClick={handleTriggerStepFlow}
+                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-[#4a5142] bg-[#30352c] px-4 py-1.5 text-xs font-medium text-[#dfefb1] transition hover:border-[#dfefb1]/60 hover:bg-[#373d32]"
+              >
+                <span>Advance live sync</span>
+                <ArrowRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          </div>
+
+          {/* Animated Pipeline Flow Bar */}
+          <div className="mt-10 hidden items-center lg:flex">
+            <div className="relative h-[3px] w-full overflow-hidden rounded-full bg-[#3f4439]">
+              <motion.div
+                animate={{
+                  scaleX: (activeStep + 1) / CONNECTED_STEPS.length,
+                }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="h-full w-full origin-left rounded-full bg-gradient-to-r from-[#e74b27] via-[#dfefb1] to-[#dfefb1]"
+              />
+            </div>
           </div>
 
           <div
             data-gsap="stagger-grid"
-            className="mt-12 grid gap-5 lg:grid-cols-3"
+            className="mt-6 grid gap-5 lg:grid-cols-3"
           >
-            {CONNECTED_STEPS.map((step) => (
-              <div
-                key={step.num}
-                data-gsap-item
-                className="rounded-3xl border border-[#42463e] bg-[#2e322a] p-7"
-              >
-                <div className="flex items-center justify-between text-xs text-[#9ea296]">
-                  <span>{step.num}</span>
-                  {step.done ? (
-                    <Check className="h-4 w-4 text-[#dfefb1]" />
-                  ) : (
-                    <ArrowRight className="h-4 w-4" />
-                  )}
-                </div>
-                <p className="mt-8 text-[10px] font-semibold tracking-[0.14em] text-[#a5a89d]">
-                  {step.tag}
-                </p>
-                <h3 className="mt-2 text-lg font-semibold text-[#f7f6e9]">
-                  {step.title}
-                </h3>
-                <p className="mt-2 text-xs leading-relaxed text-[#b8bbb0]">
-                  {step.desc}
-                </p>
-              </div>
-            ))}
+            {CONNECTED_STEPS.map((step, idx) => {
+              const isReached = idx <= activeStep;
+              const isCurrent = idx === activeStep;
+              return (
+                <button
+                  key={step.num}
+                  type="button"
+                  data-gsap-item
+                  onClick={() => setActiveStep(idx)}
+                  onMouseEnter={() => setActiveStep(idx)}
+                  className={`relative cursor-pointer rounded-3xl border p-7 text-left transition-all duration-300 ${
+                    isCurrent
+                      ? "border-[#dfefb1]/70 bg-[#353b30] shadow-xl -translate-y-1"
+                      : isReached
+                      ? "border-[#545b4d] bg-[#2e322a]"
+                      : "border-[#42463e] bg-[#2b2f27] opacity-80 hover:opacity-100"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span
+                      className={
+                        isReached ? "font-semibold text-[#dfefb1]" : "text-[#9ea296]"
+                      }
+                    >
+                      {step.num}
+                    </span>
+                    <motion.span
+                      animate={
+                        isCurrent
+                          ? { scale: [1, 1.15, 1] }
+                          : { scale: 1 }
+                      }
+                      transition={{ duration: 0.35 }}
+                      className="inline-flex items-center gap-1.5"
+                    >
+                      {isReached ? (
+                        <Check className="h-4 w-4 text-[#dfefb1]" />
+                      ) : (
+                        <ArrowRight className="h-4 w-4 text-[#9ea296]" />
+                      )}
+                    </motion.span>
+                  </div>
+                  <p className="mt-8 text-[10px] font-semibold tracking-[0.14em] text-[#a5a89d]">
+                    {step.tag}
+                  </p>
+                  <h3 className="mt-2 text-lg font-semibold text-[#f7f6e9]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 text-xs leading-relaxed text-[#b8bbb0]">
+                    {step.desc}
+                  </p>
+
+                  <div className="mt-6 border-t border-[#42463e] pt-3">
+                    <span
+                      className={`inline-flex items-center gap-2 text-[11px] font-medium transition-colors ${
+                        isReached ? "text-[#dfefb1]" : "text-[#7c8075]"
+                      }`}
+                    >
+                      <span
+                        className={`h-1.5 w-1.5 rounded-full ${
+                          isCurrent
+                            ? "bg-[#dfefb1] animate-pulse"
+                            : isReached
+                            ? "bg-[#dfefb1]"
+                            : "bg-[#555b4e]"
+                        }`}
+                      />
+                      {step.syncNote}
+                    </span>
+                  </div>
+                </button>
+              );
+            })}
           </div>
         </div>
       </section>
@@ -436,9 +557,10 @@ export default function ProductPage() {
           data-gsap="stagger-grid"
           className="mx-auto grid max-w-[1320px] gap-6 lg:grid-cols-2"
         >
-          <div
+          <SpotlightCard
             data-gsap-item
-            className="flex flex-col justify-between rounded-3xl bg-[#e5eacb] p-8 sm:p-12 min-h-[340px]"
+            spotlightColor="rgba(255, 255, 255, 0.45)"
+            className="min-h-[340px] rounded-3xl bg-[#e5eacb] p-8 sm:p-12"
           >
             <Eyebrow dotColor="#e74b27">INTELLIGENCE, IN CONTEXT</Eyebrow>
             <div className="mt-16">
@@ -455,29 +577,39 @@ export default function ProductPage() {
               <button
                 type="button"
                 onClick={() => openDemoModal("Explore Aaralia AI")}
-                className="group mt-8 inline-flex items-center gap-4 border-b border-[#282b21]/30 pb-2 text-sm font-semibold text-[#282b21]"
+                className="group mt-8 inline-flex cursor-pointer items-center gap-4 border-b border-[#282b21]/30 pb-2 text-sm font-semibold text-[#282b21] transition hover:border-[#282b21]"
               >
                 <span>Explore Aaralia AI</span>
                 <ArrowSquare variant="blue" />
               </button>
             </div>
-          </div>
+          </SpotlightCard>
 
-          <div
+          <SpotlightCard
             data-gsap-item
+            spotlightColor="rgba(231, 75, 39, 0.06)"
             className="rounded-3xl border border-[#dedfd4] bg-[#f9f9f3] p-8 sm:p-12"
           >
-            <Eyebrow dotColor="#e74b27">DESIGNED TO STAY SIMPLE</Eyebrow>
-            <h3 className="display-section mt-4 text-2xl font-semibold text-[#282b21] sm:text-3xl">
-              Powerful underneath.
-              <br />
-              Calm on the surface.
-            </h3>
+            <div>
+              <Eyebrow dotColor="#e74b27">DESIGNED TO STAY SIMPLE</Eyebrow>
+              <h3 className="display-section mt-4 text-2xl font-semibold text-[#282b21] sm:text-3xl">
+                Powerful underneath.
+                <br />
+                Calm on the surface.
+              </h3>
+            </div>
 
             <div className="mt-8 divide-y divide-[#e5e6dc]">
               {SIMPLICITY_POINTS.map((pt) => (
-                <div key={pt.title} className="py-4 first:pt-2 last:pb-0">
-                  <p className="text-sm font-semibold text-[#282b21]">
+                <div
+                  key={pt.title}
+                  className="group relative py-4 pl-0 first:pt-2 last:pb-0 transition-all duration-300 hover:pl-4"
+                >
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute bottom-3 left-0 top-3 w-[2.5px] origin-top scale-y-0 rounded-full bg-[#e74b27] transition-transform duration-300 group-hover:scale-y-100"
+                  />
+                  <p className="text-sm font-semibold text-[#282b21] group-hover:text-[#e74b27] transition-colors">
                     {pt.title}
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-[#5c5f58]">
@@ -486,7 +618,7 @@ export default function ProductPage() {
                 </div>
               ))}
             </div>
-          </div>
+          </SpotlightCard>
         </div>
       </section>
 

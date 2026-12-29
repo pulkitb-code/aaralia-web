@@ -6,15 +6,18 @@ import Lenis from "lenis";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { DemoModal } from "./DemoModal";
+import { VideoModal } from "./VideoModal";
 
 gsap.registerPlugin(ScrollTrigger);
 
 interface UiContextValue {
   openDemoModal: (title?: string) => void;
+  openVideoModal: (title?: string, src?: string) => void;
 }
 
 const UiContext = createContext<UiContextValue>({
   openDemoModal: () => {},
+  openVideoModal: () => {},
 });
 
 export function useUiModal() {
@@ -29,10 +32,19 @@ export function SmoothScrollProvider({
   const pathname = usePathname();
   const [modalOpen, setModalOpen] = useState(false);
   const [modalTitle, setModalTitle] = useState("Book a demo with Aaralia");
+  const [videoOpen, setVideoOpen] = useState(false);
+  const [videoTitle, setVideoTitle] = useState("See how Aaralia works");
+  const [videoSrc, setVideoSrc] = useState("/videos/how-it-works.mp4");
 
   const openDemoModal = (title?: string) => {
     setModalTitle(title ?? "Book a demo with Aaralia");
     setModalOpen(true);
+  };
+
+  const openVideoModal = (title?: string, src?: string) => {
+    setVideoTitle(title ?? "See how Aaralia works");
+    setVideoSrc(src ?? "/videos/how-it-works.mp4");
+    setVideoOpen(true);
   };
 
   useEffect(() => {
@@ -74,12 +86,18 @@ export function SmoothScrollProvider({
   }, [pathname]);
 
   return (
-    <UiContext.Provider value={{ openDemoModal }}>
+    <UiContext.Provider value={{ openDemoModal, openVideoModal }}>
       {children}
       <DemoModal
         open={modalOpen}
         contextTitle={modalTitle}
         onClose={() => setModalOpen(false)}
+      />
+      <VideoModal
+        open={videoOpen}
+        title={videoTitle}
+        src={videoSrc}
+        onClose={() => setVideoOpen(false)}
       />
     </UiContext.Provider>
   );

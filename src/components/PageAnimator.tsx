@@ -36,49 +36,6 @@ export function PageAnimator({ children }: { children: React.ReactNode }) {
         });
       });
 
-      const heroShowcases = root.querySelectorAll<HTMLElement>(
-        '[data-gsap="hero-showcase"]'
-      );
-      heroShowcases.forEach((el) => {
-        gsap.from(el, {
-          y: 30,
-          scale: 0.94,
-          opacity: 0,
-          duration: 0.9,
-          delay: 0.14,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-        });
-      });
-
-      const barGroups = root.querySelectorAll<HTMLElement>(
-        '[data-gsap="bar-grow"]'
-      );
-      barGroups.forEach((group) => {
-        gsap.from(group.children, {
-          scaleY: 0,
-          transformOrigin: "bottom center",
-          duration: 0.65,
-          delay: 0.45,
-          stagger: 0.05,
-          ease: "power3.out",
-          clearProps: "transform",
-        });
-      });
-
-      const orbitPulses = root.querySelectorAll<HTMLElement>(
-        '[data-gsap="orbit-pulse"]'
-      );
-      orbitPulses.forEach((el) => {
-        gsap.to(el, {
-          scale: 1.07,
-          duration: 4.2,
-          repeat: -1,
-          yoyo: true,
-          ease: "sine.inOut",
-        });
-      });
-
       // 2. Bulletproof scroll reveal helper (works with Lenis, anchor jumps, and programmatic scrollTo)
       const fadeUps = Array.from(
         root.querySelectorAll<HTMLElement>('[data-gsap="fade-up"]')
@@ -103,7 +60,7 @@ export function PageAnimator({ children }: { children: React.ReactNode }) {
       grids.forEach((grid) => {
         if (grid.getBoundingClientRect().top > vh * 0.95) {
           const items = grid.querySelectorAll<HTMLElement>("[data-gsap-item]");
-          if (items.length) gsap.set(items, { y: 26, opacity: 0 });
+          if (items.length) gsap.set(items, { y: 26, scale: 0.98, opacity: 0 });
         }
       });
       clips.forEach((el) => {
@@ -124,7 +81,7 @@ export function PageAnimator({ children }: { children: React.ReactNode }) {
           gsap.to(el, {
             y: 0,
             opacity: 1,
-            duration: 0.72,
+            duration: 0.55,
             ease: "power3.out",
             clearProps: "all",
           });
@@ -133,18 +90,19 @@ export function PageAnimator({ children }: { children: React.ReactNode }) {
           if (items.length) {
             gsap.to(items, {
               y: 0,
+              scale: 1,
               opacity: 1,
-              duration: 0.68,
-              stagger: 0.08,
+              duration: 0.52,
+              stagger: 0.065,
               ease: "power3.out",
-              clearProps: "all",
+              clearProps: "transform,opacity",
             });
           }
         } else if (kind === "clip-reveal") {
           gsap.to(el, {
             clipPath: "inset(0% 0% 0% 0% round 24px)",
             opacity: 1,
-            duration: 0.85,
+            duration: 0.65,
             ease: "power3.out",
             clearProps: "clipPath,opacity",
           });
@@ -171,7 +129,7 @@ export function PageAnimator({ children }: { children: React.ReactNode }) {
       const targets = [...fadeUps, ...grids, ...clips, ...counters];
 
       const checkVisible = () => {
-        const thresholdY = (window.innerHeight || 900) * 0.94;
+        const thresholdY = (window.innerHeight || 900) * 1.02;
         targets.forEach((el) => {
           if (revealed.has(el)) return;
           const rect = el.getBoundingClientRect();
@@ -219,56 +177,16 @@ export function PageAnimator({ children }: { children: React.ReactNode }) {
         );
         parallaxItems.forEach((el) => {
           gsap.to(el, {
-            y: -28,
+            y: -24,
             ease: "none",
             scrollTrigger: {
               trigger: el,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.8,
+              scrub: true,
             },
           });
         });
-
-        const tiltCleanupFns: Array<() => void> = [];
-        const tiltFrames = root.querySelectorAll<HTMLElement>(
-          '[data-gsap="tilt-3d"]'
-        );
-        tiltFrames.forEach((el) => {
-          gsap.set(el, { transformPerspective: 1000 });
-          const rotX = gsap.quickTo(el, "rotationX", {
-            duration: 0.45,
-            ease: "power2.out",
-          });
-          const rotY = gsap.quickTo(el, "rotationY", {
-            duration: 0.45,
-            ease: "power2.out",
-          });
-
-          const onMove = (e: MouseEvent) => {
-            const rect = el.getBoundingClientRect();
-            const px = (e.clientX - rect.left) / rect.width - 0.5;
-            const py = (e.clientY - rect.top) / rect.height - 0.5;
-            rotX(-py * 7);
-            rotY(px * 9);
-          };
-
-          const onLeave = () => {
-            rotX(0);
-            rotY(0);
-          };
-
-          el.addEventListener("mousemove", onMove);
-          el.addEventListener("mouseleave", onLeave);
-          tiltCleanupFns.push(() => {
-            el.removeEventListener("mousemove", onMove);
-            el.removeEventListener("mouseleave", onLeave);
-          });
-        });
-
-        return () => {
-          tiltCleanupFns.forEach((fn) => fn());
-        };
       });
 
       return () => {

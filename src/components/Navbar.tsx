@@ -3,9 +3,15 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { AnimatePresence, motion, useScroll, useSpring } from "framer-motion";
+import {
+  AnimatePresence,
+  motion,
+  useMotionValueEvent,
+  useScroll,
+} from "framer-motion";
 import { Menu, X, ArrowUpRight } from "lucide-react";
 import { ArrowSquare, BrandLogo } from "./BrandLogo";
+import { MagneticWrap, ScrollProgressBar } from "./MotionPrimitives";
 import { useUiModal } from "./SmoothScrollProvider";
 
 const NAV_ITEMS = [
@@ -20,11 +26,11 @@ export function Navbar() {
   const pathname = usePathname();
   const { openDemoModal } = useUiModal();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, {
-    stiffness: 240,
-    damping: 32,
-    restDelta: 0.001,
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+
+  useMotionValueEvent(scrollY, "change", (latest) => {
+    setScrolled(latest > 24);
   });
 
   return (
@@ -33,15 +39,19 @@ export function Navbar() {
       <div className="bg-[#272820] px-3 py-2 text-center text-xs text-[#eaece1]">
         <Link
           href="/careers"
-          className="inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 transition hover:opacity-90"
+          className="group inline-flex flex-wrap items-center justify-center gap-x-2 gap-y-1 transition hover:opacity-95"
         >
-          <span className="rounded-full bg-[#dfefb1] px-2.5 py-0.5 text-[11px] font-semibold text-[#272820]">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-[#dfefb1] px-2.5 py-0.5 text-[11px] font-semibold text-[#272820]">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#272820] opacity-55" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[#272820]" />
+            </span>
             We&apos;re hiring
           </span>
           <span className="inline-flex items-center gap-1.5 text-[11px] sm:text-[12px] text-[#e4e6db]">
             <span>Good people. Big possibilities. Join our team</span>
             <span
-              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#3b4238] text-[#dbe5f0]"
+              className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded bg-[#3b4238] text-[#dbe5f0] transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               aria-hidden="true"
             >
               <ArrowUpRight className="h-2.5 w-2.5" strokeWidth={2.4} />
@@ -51,13 +61,18 @@ export function Navbar() {
       </div>
 
       {/* Floating pill navigation */}
-      <div className="relative border-b border-[#e8e8dd]/70 bg-[#f7f7ef]/88 backdrop-blur-md">
-        <motion.div
-          style={{ scaleX }}
-          aria-hidden="true"
-          className="pointer-events-none absolute bottom-0 left-0 right-0 h-[2px] origin-left bg-[#e74b27]/85"
-        />
-        <div className="mx-auto flex h-[74px] max-w-[1320px] items-center justify-between px-4 sm:px-6 lg:px-10">
+      <div
+        className={`relative border-b transition-all duration-300 backdrop-blur-md ${
+          scrolled
+            ? "border-[#dedfd4] bg-[#f7f7ef]/95 shadow-[0_8px_30px_-14px_rgba(40,43,33,0.16)]"
+            : "border-[#e8e8dd]/70 bg-[#f7f7ef]/88"
+        }`}
+      >
+        <div
+          className={`mx-auto flex max-w-[1320px] items-center justify-between px-4 transition-all duration-300 sm:px-6 lg:px-10 ${
+            scrolled ? "h-[64px]" : "h-[74px]"
+          }`}
+        >
           <Link href="/" aria-label="Aaralia home">
             <BrandLogo showSubtext />
           </Link>
@@ -94,21 +109,23 @@ export function Navbar() {
 
           {/* Right CTA + Mobile menu trigger */}
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => openDemoModal("Book a demo with Aaralia")}
-              className="aaralia-btn hidden sm:inline-flex items-center gap-3 rounded-full bg-[#282b21] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#1c1f17]"
-            >
-              <span>Book a demo</span>
-              <ArrowSquare variant="glass" />
-            </button>
+            <MagneticWrap strength={0.18} className="hidden sm:inline-block">
+              <button
+                type="button"
+                onClick={() => openDemoModal("Book a demo with Aaralia")}
+                className="aaralia-btn inline-flex items-center gap-3 rounded-full bg-[#282b21] px-5 py-2.5 text-[13px] font-medium text-white hover:bg-[#1c1f17]"
+              >
+                <span>Book a demo</span>
+                <ArrowSquare variant="glass" />
+              </button>
+            </MagneticWrap>
 
             <button
               type="button"
               onClick={() => setMobileOpen((prev) => !prev)}
               aria-label={mobileOpen ? "Close menu" : "Open menu"}
               aria-expanded={mobileOpen}
-              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dedfd4] bg-[#f9f9f3] text-[#282b21] lg:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-full border border-[#dedfd4] bg-[#f9f9f3] text-[#282b21] transition hover:bg-[#eaece1] lg:hidden"
             >
               {mobileOpen ? (
                 <X className="h-4 w-4" />
@@ -118,6 +135,8 @@ export function Navbar() {
             </button>
           </div>
         </div>
+
+        <ScrollProgressBar />
 
         {/* Mobile Drawer */}
         <AnimatePresence>

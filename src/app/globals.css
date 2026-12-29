@@ -81,8 +81,28 @@
     box-shadow 0.3s ease;
 }
 
+.aaralia-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.aaralia-btn:hover::after {
+  transform: translateX(120%);
+}
+
 .aaralia-btn:hover {
-  transform: translateY(-1px);
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px -10px rgba(40, 43, 33, 0.28);
 }
 
 .aaralia-btn:active {
@@ -102,19 +122,21 @@
 
 .aaralia-btn:hover .arrow-badge,
 .group:hover .arrow-badge {
-  transform: translate(1.5px, -1.5px);
+  transform: translate(2px, -2px);
 }
 
-/* Tactile card hover elevation */
-.aaralia-card {
-  transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
-    border-color 0.28s ease;
+/* Gentle breathing pulse for ambient backdrops */
+@keyframes ambientPulse {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(0, -6px, 0);
+  }
 }
 
-.aaralia-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 20px 40px -18px rgba(40, 43, 33, 0.16);
+.ambient-orb {
+  animation: ambientPulse 7s ease-in-out infinite;
 }
 
 /* Heavy CSS: Ambient mesh & editorial frame depth */
@@ -156,11 +178,11 @@
 
 @media (prefers-reduced-motion: reduce) {
   .aaralia-btn,
-  .aaralia-card,
+  .aaralia-btn::after,
   .arrow-badge,
-  .hero-dashboard-frame {
+  .hero-dashboard-frame,
+  .ambient-orb {
     transition: none !important;
     animation: none !important;
-    transform: none !important;
   }
 }

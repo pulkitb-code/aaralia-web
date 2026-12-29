@@ -4,6 +4,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { BrandLogo, ArrowSquare } from "./BrandLogo";
+import { InkUnderline } from "./EditorialAnimations";
 import { useUiModal } from "./SmoothScrollProvider";
 
 export function Footer() {
@@ -17,7 +18,7 @@ export function Footer() {
         <div className="flex flex-col justify-between gap-8 sm:flex-row sm:items-start">
           <div className="max-w-xs">
             <Link href="/" aria-label="Aaralia home">
-              <BrandLogo size="sm" />
+              <BrandLogo size="sm" showSubtext />
             </Link>
             <p className="mt-3 text-xs leading-relaxed text-[#5c5f58]">
               {isPricing
@@ -31,28 +32,28 @@ export function Footer() {
             className="flex flex-wrap items-center gap-6 text-xs font-medium text-[#5c5f58]"
           >
             <Link href="/product" className="transition hover:text-[#282b21]">
-              Product
+              <InkUnderline>Product</InkUnderline>
             </Link>
             <Link href="/careers" className="transition hover:text-[#282b21]">
-              Careers
+              <InkUnderline>Careers</InkUnderline>
             </Link>
             <Link href="/about" className="transition hover:text-[#282b21]">
-              About
+              <InkUnderline>About</InkUnderline>
             </Link>
             {isPricing ? (
               <>
                 <button
                   type="button"
                   onClick={() => openDemoModal("Talk to our team")}
-                  className="transition hover:text-[#282b21]"
+                  className="cursor-pointer transition hover:text-[#282b21]"
                 >
-                  Contact
+                  <InkUnderline>Contact</InkUnderline>
                 </button>
                 <Link
                   href="/terms"
                   className="transition hover:text-[#282b21]"
                 >
-                  Terms
+                  <InkUnderline>Terms</InkUnderline>
                 </Link>
               </>
             ) : (
