@@ -1,0 +1,188 @@
+@import "tailwindcss";
+
+:root {
+  --bg-cream: #f7f7ef;
+  --bg-stone: #eaece1;
+  --bg-card: #f9f9f3;
+  --bg-dark: #292d26;
+  --bg-dark-bar: #272820;
+  --bg-dark-card: #373d32;
+  --bg-dark-hover: #4a5142;
+
+  --ink-primary: #282b21;
+  --ink-muted: #5c5f58;
+  --ink-on-dark: #f7f6e9;
+  --ink-on-dark-muted: #b8bbb0;
+
+  --accent-coral: #e74b27;
+  --accent-sage: #e5eacb;
+  --accent-lime: #dfefb1;
+  --accent-peach: #f6d7b9;
+  --accent-blush: #f6bdab;
+
+  --tint-sand: #eee1d5;
+  --tint-cream: #eee9d6;
+  --tint-mist: #e1e6ed;
+  --tint-rose: #f0dfd4;
+  --tint-gold: #f1e8c9;
+  --tint-lavender: #e4e6ef;
+
+  --border-light: #dedfd4;
+  --border-dark: #42463e;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg-cream);
+    color: var(--ink-primary);
+    scroll-behavior: auto;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-cream);
+    color: var(--ink-primary);
+    font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--accent-coral);
+    color: #ffffff;
+  }
+}
+
+/* Editorial typography helpers */
+.display-hero {
+  letter-spacing: -0.04em;
+  line-height: 0.96;
+}
+
+.display-section {
+  letter-spacing: -0.035em;
+  line-height: 1.02;
+}
+
+.eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+/* Custom CSS button & arrow badge micro-interactions (GPU-composited) */
+.aaralia-btn {
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+}
+
+.aaralia-btn::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.16) 50%,
+    transparent 80%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.aaralia-btn:hover::after {
+  transform: translateX(120%);
+}
+
+.aaralia-btn:hover {
+  transform: translateY(-1.5px);
+  box-shadow: 0 10px 24px -10px rgba(40, 43, 33, 0.28);
+}
+
+.aaralia-btn:active {
+  transform: translateY(0) scale(0.985);
+}
+
+.arrow-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.25s ease;
+}
+
+.aaralia-btn:hover .arrow-badge,
+.group:hover .arrow-badge {
+  transform: translate(2px, -2px);
+}
+
+/* Gentle breathing pulse for ambient backdrops */
+@keyframes ambientPulse {
+  0%, 100% {
+    transform: scale(1) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: scale(1.045) translate3d(0, -6px, 0);
+  }
+}
+
+.ambient-orb {
+  animation: ambientPulse 7s ease-in-out infinite;
+}
+
+/* Heavy CSS: Ambient mesh & editorial frame depth */
+.hero-dashboard-frame {
+  box-shadow:
+    0 28px 60px -18px rgba(40, 43, 33, 0.22),
+    0 10px 24px -10px rgba(40, 43, 33, 0.12);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.glass-pill {
+  background: rgba(249, 249, 243, 0.88);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+}
+
+.clip-reveal {
+  clip-path: inset(0 0 0 0 round 24px);
+}
+
+/* Custom scrollbar (subtle, matches warm palette) */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-cream);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #c9cbc0;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #9fa396;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aaralia-btn,
+  .aaralia-btn::after,
+  .arrow-badge,
+  .hero-dashboard-frame,
+  .ambient-orb {
+    transition: none !important;
+    animation: none !important;
+  }
+}
